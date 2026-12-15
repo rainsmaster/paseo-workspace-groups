@@ -1,4 +1,4 @@
-import type { PluginAgentSnapshot, PluginWorkspaceSnapshot, WorkspaceIndicator } from "@getpaseo/plugin";
+import type { PluginAgentSnapshot, PluginWorkspaceSnapshot } from "@getpaseo/plugin";
 import type { ProjectRef, WorkspaceRef } from "@getpaseo/plugin/client";
 import type { Talk } from "../shared/rpc.ts";
 import {
@@ -16,6 +16,12 @@ const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;
 const DAY = 24 * HOUR;
 
+/** Statuses counted at the top of the list, most urgent first */
+export const COUNTED = ["needs_input", "failed", "attention", "running", "waiting"] as const;
+export type CountedStatus = (typeof COUNTED)[number];
+const URGENCY = [...COUNTED, "unknown", "done"] as const;
+type RowStatus = (typeof URGENCY)[number];
+
 /** One workspace as the list draws it */
 export interface Row {
   ref: WorkspaceRef;
@@ -25,7 +31,7 @@ export interface Row {
   /** Workspace folder */
   directory: string;
   worktree: boolean;
-  indicator: WorkspaceIndicator;
+  indicator: RowStatus;
   /** Conversations in the workspace, most recently used first */
   talks: readonly Talk[];
   /** Saved group ID. It may name a deleted group, so screens read it through groupOf */
@@ -50,7 +56,8 @@ export function toRow(workspace: PluginWorkspaceSnapshot): Row {
     title: workspace.title ?? workspace.name,
     directory: workspace.directory,
     worktree: workspace.kind === "worktree",
-    indicator: workspace.indicator,
+    // A newer host can send a status the plugin has no translation or dot for.
+    indicator: URGENCY.find((status) => status === workspace.indicator) ?? "unknown",
     talks: [],
     group: typeof group === "string" ? group : UNGROUPED,
     rank: typeof rank === "number" ? rank : createdAt,
@@ -110,17 +117,16 @@ export function groupPatch(group: string): Record<string, string | null> {
   return { [GROUP_KEY]: group === UNGROUPED ? null : group };
 }
 
-/** Workspaces whose agent stops when archived */
-export const isUnfinished = (row: Row) => row.indicator === "running" || row.indicator === "needs_input";
-
-/** Statuses counted at the top of the list, most urgent first */
-export const COUNTED = ["needs_input", "failed", "attention", "running"] as const;
-export type CountedStatus = (typeof COUNTED)[number];
-const URGENCY: readonly WorkspaceIndicator[] = [...COUNTED, "done"];
+/** Keep the archive confirmation for background work and unfamiliar statuses. */
+export const isUnfinished = ({ indicator }: Row) =>
+  indicator === "running" || indicator === "needs_input" || indicator === "waiting" || indicator === "unknown";
 
 export function countStatuses(rows: readonly Row[]): Record<CountedStatus, number> {
-  const count = (status: CountedStatus) => rows.filter((row) => row.indicator === status).length;
-  return { needs_input: count("needs_input"), failed: count("failed"), attention: count("attention"), running: count("running") };
+  const counts = { needs_input: 0, failed: 0, attention: 0, running: 0, waiting: 0 };
+  for (const { indicator } of rows) {
+    if (indicator !== "done" && indicator !== "unknown") counts[indicator]++;
+  }
+  return counts;
 }
 
 /** Whether the name has every word of the query. An empty query matches everything */
@@ -190,7 +196,7 @@ export interface Section {
   color: GroupColor;
   collapsed: boolean;
   /** Most urgent status in the group */
-  urgent: WorkspaceIndicator;
+  urgent: RowStatus;
   /** Workspace count for the header. While filtering, the number of matches */
   count: number;
   /** Every workspace of the group, sorted */

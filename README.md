@@ -10,7 +10,7 @@ A [Paseo](https://paseo.sh) sidebar view that sorts workspaces into groups you m
 
 - Groups with a name and a color. Drag workspaces between groups and into manual order, or pick a group from the row menu. ⌘-click selects several.
 - A Group field on the New workspace screen, and an option that puts workspaces made by agents into their parent's group.
-- Status counts (Needs input, Failed, Review, Running) that filter the list, name search, collapsible groups, and folding of workspaces finished long ago.
+- Status counts (Needs input, Failed, Review, Running, Waiting) that filter the list, name search, collapsible groups, and folding of workspaces finished long ago.
 - ⌘J opens the next workspace to check. Back and forward through opened workspaces, with optional ⌘1 to ⌘9 and ⌘[ ⌘] shortcuts.
 - A hover card with the model, context size, folder, and the last prompt and reply.
 - A one-line prompt from the row menu, sent without opening the workspace.

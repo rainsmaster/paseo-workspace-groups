@@ -9,7 +9,8 @@ Simple Groupy is a sidebar view that sorts Paseo workspaces into groups you make
 
 ## The list
 
-- Status counts at the top: Needs input, Failed, Review and Running. Press a count to see only those workspaces.
+- Select a count at the top to filter by status (Needs input, Failed, Review, Running or Waiting).
+- On Paseo 0.21.0 and later, **Waiting** means the agent is waiting for background work or another agent to finish.
 - The search field keeps workspaces whose name contains every word, including those in collapsed groups.
 - Groups collapse. Workspaces that finished more than 3, 7 or 14 days ago can be folded under **N more**.
 - Sort by manual order (drag), newest first, recently used, or name.

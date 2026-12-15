@@ -1,8 +1,9 @@
-import type { PluginTheme, WorkspaceIndicator } from "@getpaseo/plugin";
+import type { PluginTheme } from "@getpaseo/plugin";
 import { Icon } from "@getpaseo/plugin/client/ui";
 import { useEffect, useRef, useState } from "react";
 import { Pressable, Text, View, type ViewStyle } from "react-native";
 import type { GroupColor } from "../shared/settings.ts";
+import type { CountedStatus, Row } from "./model.ts";
 import { useText } from "./text.ts";
 import { eased, pulse, titled } from "./web.ts";
 
@@ -44,20 +45,22 @@ export function groupColor(theme: PluginTheme, color: GroupColor): string {
 }
 
 /** Same colors as the status dots of the default sidebar. Done has no dot */
-const STATUS_TONES: Record<Exclude<WorkspaceIndicator, "done">, readonly [string, string]> = {
+const WORK_TONES = ["#268ae0", "#5caaf6"] as const;
+const STATUS_TONES: Record<CountedStatus, readonly [string, string]> = {
   needs_input: ["#b37824", "#db932e"],
   failed: ["#f12e2f", "#f7796d"],
-  running: ["#268ae0", "#5caaf6"],
+  running: WORK_TONES,
+  waiting: WORK_TONES,
   attention: ["#299f51", "#35c264"],
 };
 
-export function StatusDot({ theme, status }: Themed & { status: WorkspaceIndicator }) {
+export function StatusDot({ theme, status }: Themed & { status: Row["indicator"] }) {
   const dot = useRef<View>(null);
   // Only the running dot pulses
   useEffect(() => (status === "running" ? pulse(dot.current) : undefined), [status]);
   return (
     <View style={{ width: 16, alignItems: "center" }}>
-      {status === "done" ? null : (
+      {status === "done" || status === "unknown" ? null : (
         <View ref={dot} style={{ ...eased("background-color"), width: 6, height: 6, borderRadius: 3, backgroundColor: STATUS_TONES[status][isDark(theme) ? 1 : 0] }} />
       )}
     </View>

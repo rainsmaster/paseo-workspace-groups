@@ -10,6 +10,7 @@ import {
   defaultGroup,
   dropRanks,
   folderLabel,
+  isUnfinished,
   matchesName,
   modelLabel,
   nameError,
@@ -231,7 +232,26 @@ test("drag: several workspaces move together and keep their list order", () => {
 
 test("counts by status", () => {
   const rows = ["attention", "attention", "running", "done"].map((indicator, index) => row(`${index}`, index, { indicator }));
-  assert.deepEqual(countStatuses(rows), { needs_input: 0, failed: 0, attention: 2, running: 1 });
+  assert.deepEqual(countStatuses(rows), { needs_input: 0, failed: 0, attention: 2, running: 1, waiting: 0 });
+});
+
+test("waiting for background work is unfinished but does not need a reply", () => {
+  const waiting = row("pending", 5 * DAY, { ...inGroup("a"), indicator: "waiting" });
+  const rows = [waiting, row("done", DAY, inGroup("a"))];
+  assert.equal(countStatuses(rows).waiting, 1);
+  assert.equal(sections(rows, { collapsed: ["a"] })[0]?.urgent, "waiting");
+  assert.equal(sections(rows, { options: { hideDoneAfter: "3" } })[0]?.older, 0);
+  assert.equal(isUnfinished(waiting), true);
+  assert.equal(nextToCheck(rows, null, new Set()), null);
+});
+
+test("an unrecognized Paseo status never becomes a translation or color key", () => {
+  const item = row("new", 5 * DAY, { ...inGroup("a"), indicator: "unrecognized" });
+  assert.equal(item.indicator, "unknown");
+  assert.equal(isUnfinished(item), true);
+  assert.equal(sections([item], { collapsed: ["a"] })[0]?.urgent, "unknown");
+  assert.equal(sections([item], { options: { hideDoneAfter: "3" } })[0]?.rows.length, 1);
+  assert.equal(nextToCheck([item], null, new Set()), null);
 });
 
 test("terminal workspace status follows the claude session", () => {
