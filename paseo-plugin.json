@@ -1,0 +1,25 @@
+{
+  "id": "workspace-groups",
+  "name": "Simple Groupy",
+  "description": "Group and reorder workspaces in the sidebar, filter by status, preview the last prompt and reply, and send a one-line prompt without opening the workspace.",
+  "icon": "assets/icon.png",
+  "media": [
+    "assets/screenshot-en.png",
+    "assets/screenshot-en-menu.png",
+    "assets/screenshot-en-groups.png"
+  ],
+  "translations": {
+    "ko": {
+      "name": "작업 그룹(Simple Groupy)",
+      "description": "사이드바에서 작업을 그룹별로 정렬하고, 상태별로 필터링하고, 작업을 열지 않고도 마지막 지시와 답변을 확인하거나 한 줄 지시를 보낼 수 있습니다.",
+      "media": [
+        "assets/screenshot-ko.png",
+        "assets/screenshot-ko-menu.png",
+        "assets/screenshot-ko-groups.png"
+      ]
+    }
+  },
+  "requirements": {
+    "paseo": ">=0.18.2"
+  }
+}
